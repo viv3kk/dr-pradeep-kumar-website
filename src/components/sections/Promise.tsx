@@ -1,47 +1,29 @@
-"use client";
-
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import {
+  Stethoscope, Activity, Pill, Microscope, Brain, RadioTower, MessageCircle, HeartHandshake, House, Clock, type LucideIcon,
+} from "lucide-react";
 
-type TeamMember = { role: string; sub: string; emoji?: string; img?: string };
+type TeamMember = { role: string; sub: string; icon?: LucideIcon; img?: string };
 
 const TEAM: TeamMember[] = [
   { img: "/images/doctor/DPK_circular.png", role: "Dr. Pradeep Kumar", sub: "Senior Neurologist" },
-  { emoji: "🩺", role: "Junior Doctor", sub: "Neurology Support" },
-  { emoji: "🏃", role: "Physiotherapist", sub: "Neuro-Rehabilitation" },
-  { emoji: "💊", role: "Pharmacist", sub: "Medication Management" },
-  { emoji: "🔬", role: "Lab Technician", sub: "Diagnostics" },
-  { emoji: "🧠", role: "Psychologist", sub: "Mental Health Support" },
-  { emoji: "📡", role: "Neurotech Specialist", sub: "EEG & NCS" },
-  { emoji: "💬", role: "Counselor", sub: "Patient Guidance" },
-  { emoji: "🤍", role: "Nursing Team", sub: "Bedside Care" },
-  { emoji: "🏠", role: "Home Care", sub: "Care at Your Doorstep" },
+  { icon: Stethoscope, role: "Junior Doctor", sub: "Neurology Support" },
+  { icon: Activity, role: "Physiotherapist", sub: "Neuro-Rehabilitation" },
+  { icon: Pill, role: "Pharmacist", sub: "Medication Management" },
+  { icon: Microscope, role: "Lab Technician", sub: "Diagnostics" },
+  { icon: Brain, role: "Psychologist", sub: "Mental Health Support" },
+  { icon: RadioTower, role: "Neurotech Specialist", sub: "EEG & NCS" },
+  { icon: MessageCircle, role: "Counselor", sub: "Patient Guidance" },
+  { icon: HeartHandshake, role: "Nursing Team", sub: "Bedside Care" },
+  { icon: House, role: "Home Care", sub: "Care at Your Doorstep" },
 ];
 
 export function Promise() {
-  const sectionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll(".reveal").forEach((el, i) => {
-              setTimeout(() => el.classList.add("in"), i * 80);
-            });
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section
-      ref={sectionRef}
-      className="py-24 md:py-32 bg-gradient-to-br from-[#E8714A] to-[#D45E38] overflow-hidden relative"
+      className="py-16 md:py-32 bg-gradient-to-br from-coral-strong to-coral-deep overflow-hidden relative"
       aria-label="Our dedicated team"
     >
       {/* Background orbs */}
@@ -61,7 +43,7 @@ export function Promise() {
         {/* Header */}
         <div className="reveal text-center mb-14">
           <span className="inline-block text-xs font-semibold uppercase tracking-widest
-                           text-white/70 mb-4">
+                           text-white mb-4">
             Our Dedicated Team
           </span>
           <h2
@@ -72,19 +54,19 @@ export function Promise() {
             A full team, caring<br/>
             <em style={{ fontStyle: "italic" }}>for you.</em>
           </h2>
-          <p className="mt-5 text-white/80 text-[17px] max-w-[480px] mx-auto leading-relaxed">
+          <p className="mt-5 text-white text-[17px] max-w-[480px] mx-auto leading-relaxed">
             Dr. Kumar is backed by a multidisciplinary team committed to whole-person neurological care.
           </p>
 
           {/* Tagline badges */}
           <div className="flex items-center justify-center gap-3 mt-6 flex-wrap">
-            <span className="inline-flex items-center gap-2 bg-white/20 border border-white/30
-                             text-white text-sm font-semibold px-4 py-2 rounded-full backdrop-blur-sm">
-              <span aria-hidden="true">🏠</span> Care at your doorstep
+            <span className="inline-flex items-center gap-2 bg-black/10 border border-white/30
+                             text-white text-sm font-semibold px-4 py-2 rounded-full">
+              <House size={15} aria-hidden="true" /> Care at your doorstep
             </span>
-            <span className="inline-flex items-center gap-2 bg-white/20 border border-white/30
-                             text-white text-sm font-semibold px-4 py-2 rounded-full backdrop-blur-sm">
-              <span aria-hidden="true">🕐</span> 24×7 Support
+            <span className="inline-flex items-center gap-2 bg-black/10 border border-white/30
+                             text-white text-sm font-semibold px-4 py-2 rounded-full">
+              <Clock size={15} aria-hidden="true" /> 24×7 Support
             </span>
           </div>
         </div>
@@ -94,8 +76,8 @@ export function Promise() {
           {TEAM.map((member, i) => (
             <div
               key={i}
-              className="reveal bg-white/15 backdrop-blur-sm rounded-2xl p-5
-                         border border-white/20 hover:bg-white/22 transition-colors
+              className="reveal bg-black/10 rounded-2xl p-5
+                         border border-white/20
                          flex flex-col items-center text-center gap-3"
             >
               {member.img ? (
@@ -107,15 +89,13 @@ export function Promise() {
                   className="w-16 h-16 rounded-full object-cover ring-2 ring-white/40"
                 />
               ) : (
-                <span className="text-4xl" role="img" aria-label={member.role}>
-                  {member.emoji}
-                </span>
+                member.icon && <member.icon size={32} className="my-4 text-white" aria-hidden="true" />
               )}
               <div>
                 <p className="text-sm font-bold text-white leading-tight">
                   {member.role}
                 </p>
-                <p className="text-xs text-white/70 mt-0.5 leading-snug">
+                <p className="text-xs text-white mt-0.5 leading-snug">
                   {member.sub}
                 </p>
               </div>
@@ -133,12 +113,12 @@ export function Promise() {
           ].map(({ value, label }) => (
             <div key={label} className="text-center">
               <p
-                className="font-serif text-3xl font-bold text-white leading-none mb-1"
+                className="font-serif text-[22px] min-[400px]:text-3xl md:text-2xl lg:text-3xl font-bold text-white leading-none mb-1"
                 style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
               >
                 {value}
               </p>
-              <p className="text-xs text-white/70 font-medium">{label}</p>
+              <p className="text-xs text-white font-medium">{label}</p>
             </div>
           ))}
         </div>

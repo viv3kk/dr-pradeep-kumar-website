@@ -68,10 +68,10 @@ export function ReviewCard({
             {review.initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#1C1917] leading-tight">
+            <p className="break-words text-sm font-semibold text-[#1C1917] leading-tight">
               {review.name}
             </p>
-            <p className="text-[11px] text-[#A8A29E] leading-tight">
+            <p className="text-[11px] text-muted leading-tight">
               {review.date}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function ReviewCard({
         <GoogleG />
       </div>
 
-      <div className="mt-3 flex" aria-label={`${review.rating} out of 5 stars`}>
+      <div className="mt-3 flex" role="img" aria-label={`${review.rating} out of 5 stars`}>
         {Array.from({ length: 5 }).map((_, si) => (
           <Star
             key={si}

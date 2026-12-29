@@ -63,15 +63,17 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
 
-  /* ── Lock body scroll while mobile drawer is open ─────────── */
+  /* ── While the drawer is open, lock scroll and keep focus out of the page ── */
   useEffect(() => {
-    if (open) {
-      const previous = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = previous;
-      };
-    }
+    if (!open) return;
+    const behind = document.querySelectorAll<HTMLElement>("main, footer");
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    behind.forEach((el) => (el.inert = true));
+    return () => {
+      document.body.style.overflow = previous;
+      behind.forEach((el) => (el.inert = false));
+    };
   }, [open]);
 
   /* ── ESC closes drawer / dropdown ─────────────────────────── */
@@ -158,9 +160,9 @@ export function Navbar() {
             href="/"
             onClick={() => setOpen(false)}
             className="flex items-center flex-shrink-0 mr-auto min-w-0"
-            aria-label="Dr. Pradeep Kumar Neurology — Home"
           >
             <Logo isHi={isHi} markSize={52} hoverPreview />
+            <span className="sr-only">, home</span>
           </Link>
 
           {/* ── Desktop links (≥ lg) ──────────────────────────── */}
@@ -230,7 +232,7 @@ export function Navbar() {
                               {tBilingual(s.shortName, locale)}
                             </span>
                             {s.comingSoon && (
-                              <span className="text-[10px] text-[#A8A29E] font-semibold uppercase tracking-widest flex-shrink-0">
+                              <span className="text-[10px] text-muted font-semibold uppercase tracking-widest flex-shrink-0">
                                 {isHi ? "जल्द" : "Soon"}
                               </span>
                             )}
@@ -242,7 +244,7 @@ export function Navbar() {
                   <Link
                     href="/specialties"
                     onClick={() => setSpecOpen(false)}
-                    className={`block mt-1 pt-3 pb-1 text-sm font-semibold text-center text-[#E8714A] hover:text-[#D45E38] transition-colors border-t border-[#E7E5E4] ${
+                    className={`block mt-1 pt-3 pb-1 text-sm font-semibold text-center text-coral-ink hover:text-coral-deep transition-colors border-t border-[#E7E5E4] ${
                       isHi ? "font-hi" : ""
                     }`}
                   >
@@ -281,8 +283,8 @@ export function Navbar() {
             {/* Phone — icon-only md→2xl, full number 2xl+ */}
             <a
               href={`tel:${DOCTOR.clinic.phone}`}
-              className="hidden md:inline-flex items-center justify-center w-10 h-10 2xl:w-auto 2xl:px-3 rounded-full text-[#57534E] hover:text-[#E8714A] hover:bg-[#E7E5E4]/60 transition-colors whitespace-nowrap"
-              aria-label={tNav("callDoctor")}
+              className="hidden md:inline-flex items-center justify-center w-10 h-10 2xl:w-auto 2xl:px-3 rounded-full text-[#57534E] hover:text-coral-ink hover:bg-[#E7E5E4]/60 transition-colors whitespace-nowrap"
+              aria-label={`${tNav("callDoctor")} ${DOCTOR.clinic.phone.replace("+91-", "+91 ")}`}
             >
               <Phone size={16} />
               <span className="hidden 2xl:inline ml-2 text-sm font-medium">
@@ -293,7 +295,7 @@ export function Navbar() {
             {/* Book button — sm+ (hidden on smallest phones to save space) */}
             <button
               onClick={() => goToSection("contact")}
-              className={`hidden sm:inline-flex items-center gap-1.5 bg-[#E8714A] text-white text-xs md:text-sm font-semibold px-3.5 md:px-5 py-2 md:py-2.5 rounded-full whitespace-nowrap hover:bg-[#D45E38] transition-all duration-200 shadow-[0_4px_16px_rgba(232,113,74,0.28)] hover:shadow-[0_6px_24px_rgba(232,113,74,0.40)] hover:-translate-y-0.5 cursor-pointer ${
+              className={`hidden sm:inline-flex items-center gap-1.5 bg-coral-strong text-white text-xs md:text-sm font-semibold px-3.5 md:px-5 py-2 md:py-2.5 rounded-full whitespace-nowrap hover:bg-coral-deep transition-all duration-200 shadow-[0_4px_16px_rgba(232,113,74,0.28)] hover:shadow-[0_6px_24px_rgba(232,113,74,0.40)] hover:-translate-y-0.5 cursor-pointer ${
                 isHi ? "font-hi" : ""
               }`}
             >
@@ -329,31 +331,17 @@ export function Navbar() {
       <aside
         id="mobile-nav-drawer"
         className={cn(
-          "fixed top-0 right-0 z-40 h-[100dvh] w-[88%] max-w-[400px] bg-[#FAF8F5] border-l border-[#E7E5E4] shadow-[-12px_0_40px_rgba(28,25,23,0.14)] transition-transform duration-300 lg:hidden flex flex-col",
+          "fixed top-[60px] md:top-[68px] right-0 z-40 h-[calc(100dvh-60px)] md:h-[calc(100dvh-68px)] w-[88%] max-w-[400px] bg-[#FAF8F5] border-l border-[#E7E5E4] shadow-[-12px_0_40px_rgba(28,25,23,0.14)] transition-transform duration-300 lg:hidden flex flex-col",
           open ? "translate-x-0" : "translate-x-full"
         )}
-        role="dialog"
-        aria-modal="true"
         aria-label="Mobile navigation"
-        aria-hidden={!open}
+        inert={!open}
       >
-        {/* Drawer header — locale toggle for quick access */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-[#E7E5E4] h-[60px] flex-shrink-0">
-          <span
-            className={`text-xs font-semibold uppercase tracking-widest text-[#A8A29E] ${
-              isHi ? "font-hi" : ""
-            }`}
-          >
-            {isHi ? "भाषा" : "Language"}
-          </span>
-          <LocaleToggle current={activeLocale} onChange={switchLocale} isPending={isPending} />
-        </div>
-
         {/* Scrollable nav body */}
         <div className="flex-1 overflow-y-auto px-6 pb-6">
           <button
             onClick={() => goToSection("about")}
-            className={`w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-[#E8714A] transition-colors cursor-pointer ${
+            className={`w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-coral-ink transition-colors cursor-pointer ${
               isHi ? "font-hi" : ""
             }`}
             style={{
@@ -370,7 +358,7 @@ export function Navbar() {
             <button
               onClick={() => setMobileSpecOpen((v) => !v)}
               aria-expanded={mobileSpecOpen}
-              className={`w-full flex items-center justify-between font-serif text-lg font-semibold text-[#1C1917] py-4 hover:text-[#E8714A] transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between font-serif text-lg font-semibold text-[#1C1917] py-4 hover:text-coral-ink transition-colors cursor-pointer ${
                 isHi ? "font-hi" : ""
               }`}
               style={{
@@ -414,7 +402,7 @@ export function Navbar() {
                           {tBilingual(s.shortName, locale)}
                         </span>
                         {s.comingSoon && (
-                          <span className="text-[10px] text-[#A8A29E] font-semibold uppercase tracking-widest">
+                          <span className="text-[10px] text-muted font-semibold uppercase tracking-widest">
                             {isHi ? "जल्द" : "Soon"}
                           </span>
                         )}
@@ -426,7 +414,7 @@ export function Navbar() {
                   <Link
                     href="/specialties"
                     onClick={() => setOpen(false)}
-                    className={`block py-3 px-2 text-sm font-semibold text-[#E8714A] ${
+                    className={`block py-3 px-2 text-sm font-semibold text-coral-ink ${
                       isHi ? "font-hi" : ""
                     }`}
                   >
@@ -440,7 +428,7 @@ export function Navbar() {
           <Link
             href="/success-stories"
             onClick={() => setOpen(false)}
-            className={`block w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-[#E8714A] transition-colors cursor-pointer ${
+            className={`block w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-coral-ink transition-colors cursor-pointer ${
               isHi ? "font-hi" : ""
             }`}
             style={{
@@ -456,7 +444,7 @@ export function Navbar() {
             <button
               key={item.sectionId}
               onClick={() => goToSection(item.sectionId)}
-              className={`w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-[#E8714A] transition-colors cursor-pointer ${
+              className={`w-full text-left font-serif text-lg font-semibold text-[#1C1917] py-4 border-b border-[#E7E5E4] hover:text-coral-ink transition-colors cursor-pointer ${
                 isHi ? "font-hi" : ""
               }`}
               style={{
@@ -472,7 +460,7 @@ export function Navbar() {
           {/* Bottom CTAs */}
           <button
             onClick={() => goToSection("contact")}
-            className={`mt-6 w-full flex items-center justify-center gap-2 bg-[#E8714A] text-white font-semibold py-3.5 rounded-full text-base shadow-[0_4px_20px_rgba(232,113,74,0.32)] cursor-pointer ${
+            className={`mt-6 w-full flex items-center justify-center gap-2 bg-coral-strong text-white font-semibold py-3.5 rounded-full text-base shadow-[0_4px_20px_rgba(232,113,74,0.32)] cursor-pointer ${
               isHi ? "font-hi" : ""
             }`}
           >
@@ -521,7 +509,7 @@ function LocaleToggle({
           onClick={() => onChange(l)}
           aria-pressed={current === l}
           disabled={isPending}
-          className={`text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full transition-colors cursor-pointer min-w-[34px] ${
+          className={`text-xs font-bold px-2.5 sm:px-3 min-h-9 rounded-full transition-colors cursor-pointer min-w-[34px] ${
             current === l
               ? "bg-white text-[#1C1917] shadow-sm"
               : "text-[#57534E] hover:text-[#1C1917]"

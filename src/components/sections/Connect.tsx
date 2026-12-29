@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CalendarDays, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { CalendarDays, ExternalLink, Mail } from "lucide-react";
 import { DOCTOR } from "@/lib/doctor-data";
 import {
   ClinicIcon,
@@ -12,7 +12,6 @@ import {
 } from "@/components/icons/MedicalIcons";
 
 export function Connect() {
-  const sectionRef = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [activeClinic, setActiveClinic] = useState(0);
   const [form, setForm] = useState({
@@ -22,26 +21,29 @@ export function Connect() {
     message: "",
   });
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll(".reveal").forEach((el, i) => {
-              setTimeout(() => el.classList.add("in"), i * 80);
-            });
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
 
+  // There is no booking backend yet, so hand the details to the visitor's
+  // email app. Nothing reaches the clinic until they press send there.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In production this would POST to an API route
+    const digits = form.phone.replace(/\D/g, "");
+    const next: typeof errors = {};
+    if (!form.name.trim()) next.name = "Enter your name.";
+    if (digits.length < 10) next.phone = "Enter a mobile number with at least 10 digits.";
+    setErrors(next);
+    const firstInvalid = next.name ? "name" : next.phone ? "phone" : null;
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+    const body = [
+      `Name: ${form.name.trim()}`,
+      `Mobile: ${form.phone.trim()}`,
+      form.condition && `Reason: ${form.condition}`,
+      form.message.trim() && `Details: ${form.message.trim()}`,
+    ].filter(Boolean).join("\n");
+    window.location.href = `mailto:${DOCTOR.clinic.email}?subject=${encodeURIComponent("Appointment request")}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
   };
 
@@ -50,14 +52,13 @@ export function Connect() {
   return (
     <section
       id="contact"
-      ref={sectionRef}
-      className="pt-24 md:pt-32 pb-16 md:pb-20 bg-[#FAF8F5]"
+      className="pt-16 md:pt-32 pb-16 md:pb-20 bg-[#FAF8F5]"
       aria-label="Book an appointment"
     >
       <div className="max-w-[1120px] mx-auto px-6 md:px-10">
         {/* Header */}
         <div className="reveal text-center mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#E8714A] mb-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-coral-ink mb-4">
             Book an Appointment
           </span>
           <h2
@@ -65,24 +66,24 @@ export function Connect() {
             style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
           >
             Let&apos;s take the<br />
-            <em style={{ fontStyle: "italic" }} className="text-[#E8714A]">
+            <em style={{ fontStyle: "italic" }} className="text-coral-ink">
               first step together.
             </em>
           </h2>
         </div>
 
         {/* Weekly schedule ribbon — full width */}
-        <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-4 mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-3 px-2">
+        <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-2 min-[360px]:p-4 mb-6">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3 px-2">
             Where Dr. Kumar is this week
           </p>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
             {DOCTOR.weeklySchedule.map((d) => {
               const isAvailable = d.location === "Available";
               return (
                 <div
                   key={d.day}
-                  className={`rounded-xl py-2.5 px-1 text-center ${
+                  className={`rounded-xl py-2.5 px-0 min-[360px]:px-1 text-center ${
                     d.location === "Kanpur"
                       ? "bg-[#EEF2FF] border border-[#C7D2FE]"
                       : d.location === "Lucknow"
@@ -92,18 +93,18 @@ export function Connect() {
                           : "bg-[#FAF8F5] border border-[#E7E5E4]"
                   }`}
                 >
-                  <p className="text-[10px] font-bold uppercase text-[#A8A29E] tracking-widest">
+                  <p className="text-xs font-bold uppercase text-muted tracking-widest">
                     {d.day}
                   </p>
                   <p
-                    className={`text-[11px] font-semibold mt-0.5 ${
+                    className={`text-[11px] min-[360px]:text-xs font-semibold mt-0.5 ${
                       d.location === "Kanpur"
-                        ? "text-[#4F46E5]"
+                        ? "text-[#4338CA]"
                         : d.location === "Lucknow"
-                          ? "text-[#E8714A]"
+                          ? "text-coral-ink"
                           : isAvailable
-                            ? "text-[#16907A]"
-                            : "text-[#A8A29E]"
+                            ? "text-[#0F6F5E]"
+                            : "text-muted"
                     }`}
                   >
                     {isAvailable ? "Avail." : d.location}
@@ -116,44 +117,38 @@ export function Connect() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* ─── Left — booking form ────────────────────────────── */}
-          <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-8 shadow-sm">
+          <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-5 sm:p-8 shadow-sm">
             {submitted ? (
               <div className="flex flex-col items-center gap-5 py-10 text-center">
-                <span className="text-6xl" role="img" aria-label="Success">
-                  🎉
-                </span>
+                <Mail size={40} className="text-coral-ink" aria-hidden="true" />
                 <h3
                   className="font-serif text-2xl font-bold text-[#1C1917]"
                   style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
                 >
-                  Request received!
+                  One more step: send the email
                 </h3>
-                <p className="text-sm text-[#57534E] max-w-[280px] leading-relaxed">
-                  Our team will call you within 24 hours to confirm your appointment with Dr. Kumar.
-                  You can also call directly at{" "}
-                  <a
-                    href={`tel:${DOCTOR.clinic.phone}`}
-                    className="font-semibold text-[#E8714A]"
-                  >
+                <p role="status" className="text-sm text-[#57534E] max-w-[300px] leading-relaxed">
+                  Your request is not sent until you press send in your email app.
+                  If it did not open, call{" "}
+                  <a href={`tel:${DOCTOR.clinic.phone}`} className="font-semibold text-coral-ink underline">
                     {DOCTOR.clinic.phone}
-                  </a>
-                  .
+                  </a>{" "}
+                  or write to {DOCTOR.clinic.email}.
                 </p>
                 <button
                   onClick={() => {
                     setSubmitted(false);
-                    setForm({ name: "", phone: "", condition: "", message: "" });
                   }}
-                  className="text-sm font-medium text-[#E8714A] underline underline-offset-2 cursor-pointer"
+                  className="text-sm font-medium text-coral-ink underline underline-offset-2 cursor-pointer"
                 >
-                  Submit another request
+                  Back to the form
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
                 {/* Fee info */}
                 <div className="rounded-2xl bg-[#FFF4EE] border border-[#F5C4B3] px-4 py-3 flex items-center gap-3">
-                  <ClinicIcon size={18} className="text-[#E8714A] flex-shrink-0" />
+                  <ClinicIcon size={18} className="text-coral-ink flex-shrink-0" />
                   <p className="text-sm text-[#57534E]">
                     In-person consultation ·{" "}
                     <span className="font-semibold text-[#1C1917]">
@@ -172,13 +167,20 @@ export function Connect() {
                   </label>
                   <input
                     id="name"
+                    name="name"
+                    autoComplete="name"
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "name-error" : undefined}
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Your full name"
-                    className="w-full text-sm px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-[#C7C3BF] focus:outline-none focus:border-[#E8714A] focus:ring-2 focus:ring-[#E8714A]/10 transition-colors"
+                    className="w-full text-base px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-muted focus:outline-none focus:border-coral-strong focus:ring-2 focus:ring-[#B94D28]/30 transition-colors"
                   />
+                  {errors.name && (
+                    <p id="name-error" role="alert" className="mt-1.5 text-sm text-[#B91C1C]">{errors.name}</p>
+                  )}
                 </div>
 
                 {/* Phone */}
@@ -191,13 +193,21 @@ export function Connect() {
                   </label>
                   <input
                     id="phone"
+                    name="phone"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    aria-invalid={!!errors.phone}
+                    aria-describedby={errors.phone ? "phone-error" : undefined}
                     type="tel"
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className="w-full text-sm px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-[#C7C3BF] focus:outline-none focus:border-[#E8714A] focus:ring-2 focus:ring-[#E8714A]/10 transition-colors"
+                    className="w-full text-base px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-muted focus:outline-none focus:border-coral-strong focus:ring-2 focus:ring-[#B94D28]/30 transition-colors"
                   />
+                  {errors.phone && (
+                    <p id="phone-error" role="alert" className="mt-1.5 text-sm text-[#B91C1C]">{errors.phone}</p>
+                  )}
                 </div>
 
                 {/* Condition */}
@@ -212,7 +222,7 @@ export function Connect() {
                     id="condition"
                     value={form.condition}
                     onChange={(e) => setForm({ ...form, condition: e.target.value })}
-                    className="w-full text-sm px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] focus:outline-none focus:border-[#E8714A] focus:ring-2 focus:ring-[#E8714A]/10 transition-colors cursor-pointer"
+                    className="w-full text-base px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] focus:outline-none focus:border-coral-strong focus:ring-2 focus:ring-[#B94D28]/30 transition-colors cursor-pointer"
                   >
                     <option value="">Select a condition (optional)</option>
                     {DOCTOR.specialisations.map((s) => (
@@ -238,21 +248,21 @@ export function Connect() {
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     placeholder="Tell us briefly about your symptoms or concerns…"
-                    className="w-full text-sm px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-[#C7C3BF] focus:outline-none focus:border-[#E8714A] focus:ring-2 focus:ring-[#E8714A]/10 transition-colors resize-none"
+                    className="w-full text-base px-4 py-3 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] placeholder:text-muted focus:outline-none focus:border-coral-strong focus:ring-2 focus:ring-[#B94D28]/30 transition-colors resize-none"
                   />
                 </div>
 
                 {/* Submit */}
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 bg-[#E8714A] text-white font-semibold text-base py-4 rounded-full shadow-[0_4px_20px_rgba(232,113,74,0.32)] hover:bg-[#D45E38] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(232,113,74,0.42)] transition-all duration-200 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 bg-coral-strong text-white font-semibold text-base py-4 rounded-full shadow-[0_4px_20px_rgba(232,113,74,0.32)] hover:bg-coral-deep hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(232,113,74,0.42)] transition-all duration-200 cursor-pointer"
                 >
                   <CalendarDays size={18} />
-                  Request appointment
+                  Email appointment request
                 </button>
 
-                <p className="text-[11px] text-[#A8A29E] text-center">
-                  We&apos;ll call to confirm within 24 hours. No spam, ever.
+                <p className="text-xs text-muted text-center">
+                  Opens your email app with these details filled in. Press send to reach the clinic.
                 </p>
               </form>
             )}
@@ -261,7 +271,7 @@ export function Connect() {
           {/* ─── Right — clinics + map ──────────────────────────── */}
           <div className="flex flex-col gap-5">
             {/* Clinic selector cards (tabs) */}
-            <div className="reveal grid grid-cols-3 gap-2.5">
+            <div className="reveal grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {DOCTOR.clinics.map((c, i) => {
                 const active = activeClinic === i;
                 const isKanpur = c.city === "Kanpur";
@@ -290,10 +300,10 @@ export function Connect() {
                           : "#A8A29E",
                       }}
                     />
-                    <p className="text-[11px] font-semibold text-[#1C1917] leading-tight">
+                    <p className="text-xs font-semibold text-[#1C1917] leading-tight">
                       {c.shortName}
                     </p>
-                    <p className="text-[10px] text-[#57534E] mt-1 leading-snug">
+                    <p className="text-xs text-[#57534E] mt-1 leading-snug">
                       {c.daysSummary}
                     </p>
                   </button>
@@ -320,7 +330,7 @@ export function Connect() {
             <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-6">
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <span className="text-[#E8714A] mt-0.5 flex-shrink-0">
+                  <span className="text-coral-ink mt-0.5 flex-shrink-0">
                     <MapPinIcon size={20} />
                   </span>
                   <div className="flex-1 min-w-0">
@@ -331,14 +341,14 @@ export function Connect() {
                       {clinic.addressLine1}
                       {clinic.addressLine2 ? `, ${clinic.addressLine2}` : ""}
                     </p>
-                    <p className="text-xs text-[#A8A29E] mt-0.5">
+                    <p className="text-xs text-muted mt-0.5">
                       {clinic.city}, {clinic.state} – {clinic.pin}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-[#E8714A] flex-shrink-0">
+                  <span className="text-coral-ink flex-shrink-0">
                     <CalendarIcon size={20} />
                   </span>
                   <p className="text-sm text-[#57534E]">
@@ -349,19 +359,19 @@ export function Connect() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-[#E8714A] flex-shrink-0">
+                  <span className="text-coral-ink flex-shrink-0">
                     <ClockIcon size={20} />
                   </span>
                   <p className="text-sm text-[#57534E]">{clinic.timings}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-[#E8714A] flex-shrink-0">
+                  <span className="text-coral-ink flex-shrink-0">
                     <PhoneIcon size={20} />
                   </span>
                   <a
                     href={`tel:${clinic.phone}`}
-                    className="text-sm font-semibold text-[#57534E] hover:text-[#E8714A] transition-colors"
+                    className="text-sm font-semibold text-[#57534E] hover:text-coral-ink transition-colors"
                   >
                     {clinic.phone}
                   </a>
@@ -372,7 +382,7 @@ export function Connect() {
                 href={clinic.mapsUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8714A] hover:text-[#D45E38] transition-colors"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-coral-ink hover:text-coral-deep transition-colors"
               >
                 Open in Google Maps
                 <ExternalLink size={14} />

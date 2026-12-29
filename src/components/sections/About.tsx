@@ -1,7 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { useEffect, useRef } from "react";
 import { DOCTOR } from "@/lib/doctor-data";
 import { GraduationCap, Award, Languages } from "lucide-react";
 
@@ -13,30 +10,12 @@ const COLOR_MAP: Record<string, string> = {
 };
 
 export function About() {
-  const sectionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll(".reveal").forEach((el, i) => {
-              setTimeout(() => el.classList.add("in"), i * 100);
-            });
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section
       id="about"
-      ref={sectionRef}
-      className="py-24 md:py-32 bg-[#FAF8F5]"
+      className="py-16 md:py-32 bg-[#FAF8F5]"
       aria-label="About Dr. Pradeep Kumar"
     >
       <div className="max-w-[1120px] mx-auto px-6 md:px-10">
@@ -44,7 +23,7 @@ export function About() {
         {/* Section header */}
         <div className="reveal text-center mb-16">
           <span className="inline-block text-xs font-semibold uppercase tracking-widest
-                           text-[#E8714A] mb-4">
+                           text-coral-ink mb-4">
             About the Doctor
           </span>
           <h2
@@ -53,7 +32,7 @@ export function About() {
             style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
           >
             Healing brains,<br/>
-            <em style={{ fontStyle: "italic" }} className="text-[#E8714A]">touching</em> lives.
+            <em style={{ fontStyle: "italic" }} className="text-coral-ink">touching</em> lives.
           </h2>
         </div>
 
@@ -84,7 +63,7 @@ export function About() {
                              text-[#57534E] bg-white border border-[#E7E5E4]
                              px-3.5 py-2 rounded-full shadow-sm"
                 >
-                  <span className="text-[#E8714A]">{icon}</span>
+                  <span className="text-coral-ink">{icon}</span>
                   {text}
                 </span>
               ))}
@@ -92,7 +71,7 @@ export function About() {
 
             {/* Specialisations list */}
             <div className="w-full bg-white rounded-3xl border border-[#E7E5E4] p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-4">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-4">
                 Specialisations
               </p>
               <div className="flex flex-wrap gap-2">
@@ -130,7 +109,7 @@ export function About() {
 
             {/* Education timeline */}
             <div className="reveal">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-6">
                 Education & Career Journey
               </p>
               <ol className="relative border-l-2 border-[#E7E5E4] ml-3 space-y-0" role="list">
@@ -142,13 +121,13 @@ export function About() {
                                  border-2 border-[#E8714A] bg-white"
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-bold text-[#E8714A] block mb-0.5">
+                    <span className="text-xs font-bold text-coral-ink block mb-0.5">
                       {item.year}
                     </span>
                     <p className="text-sm font-semibold text-[#1C1917] leading-tight">
                       {item.title}
                     </p>
-                    <p className="text-sm text-[#A8A29E] leading-snug mt-0.5">{item.body}</p>
+                    <p className="text-sm text-muted leading-snug mt-0.5">{item.body}</p>
                   </li>
                 ))}
               </ol>
@@ -161,13 +140,13 @@ export function About() {
         <div className="grid md:grid-cols-2 gap-6 mt-12">
           {/* Academic & community work */}
           <div className="reveal bg-gradient-to-br from-[#FFF4EE] to-[#FEF0EB] rounded-3xl border border-[#F5C4B3] p-6 md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-4">
               Academic & Community Work
             </p>
             <ul className="space-y-2.5" role="list">
               {DOCTOR.research.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-[#57534E]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E8714A] mt-2 flex-shrink-0" aria-hidden="true"/>
+                  <span className="w-1.5 h-1.5 rounded-full bg-coral-strong mt-2 flex-shrink-0" aria-hidden="true"/>
                   {item}
                 </li>
               ))}
@@ -176,7 +155,7 @@ export function About() {
 
           {/* Professional memberships */}
           <div className="reveal bg-white rounded-3xl border border-[#E7E5E4] p-6 md:p-7 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-4">
               Professional Memberships
             </p>
             <ul className="space-y-2.5" role="list">

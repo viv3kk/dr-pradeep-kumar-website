@@ -25,9 +25,9 @@ Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` to the canoni
 
 Every page is served under a locale prefix (`/en/...`, `/hi/...`). The middleware in `src/proxy.ts` (renamed from `middleware.ts` per Next.js 16 convention) handles locale detection and routing. Locale config lives in `src/i18n/routing.ts` — English is default, locale detection from `Accept-Language` headers is intentionally disabled.
 
-The app has two layout levels:
-- `src/app/layout.tsx` — root layout, owns `<html>` and `<body>`, reads locale via `getLocale()`, loads fonts
-- `src/app/[locale]/layout.tsx` — validates locale, enables static rendering per locale
+`src/app/[locale]/layout.tsx` is the root layout: it owns `<html>` and `<body>`, loads fonts, validates the locale and provides messages. Taking the locale from the URL segment (not the request) is what lets every page be prerendered, so keep request-time APIs out of layouts.
+
+Scroll reveals: add the `reveal` class to an element; the single `RevealController` in the root layout handles it, so sections don't need to be client components for this.
 
 ### Data layer
 
@@ -56,7 +56,7 @@ Specialty colors are typed as `SpecialtyColor` (`coral | teal | navy | gold | pu
 - `localeUrl(locale, path)` — builds absolute URLs for JSON-LD and metadata
 - `buildLocaleMetadata(locale, path)` — generates canonical + hreflang alternates + OG locale for any page
 
-Each page inlines its own JSON-LD via `dangerouslySetInnerHTML`. The root layout inlines the physician schema; specialty pages inject `MedicalSpecialty` + `BreadcrumbList`.
+Each page inlines its own JSON-LD via `dangerouslySetInnerHTML`. The root layout (`[locale]/layout.tsx`) inlines the physician schema; specialty pages inject `MedicalSpecialty` + `BreadcrumbList`.
 
 ### i18n message strings
 

@@ -21,6 +21,12 @@
   --color-navy:        #1E3A5F;
   --color-teal:        #16907A;
   --color-teal-light:  #E4FAF5;
+
+  /* AA-contrast variants: use these for text and for fills behind white text */
+  --color-coral-ink:     #AE4524;
+  --color-coral-strong:  #B94D28;
+  --color-coral-deep:    #9C3D1D;
+  --color-muted:         #6B6560;
   --color-gold:        #F59E0B;
   --color-purple:      #6D28D9;
   --color-sky-blue:    #0EA5E9;
@@ -84,12 +90,14 @@
     letter-spacing: -0.015em;
   }
 
+  section[id] { scroll-margin-top: 68px; }
+
   a { text-decoration: none; color: inherit; }
   img { max-width: 100%; display: block; }
 
   /* Focus ring */
   :focus-visible {
-    outline: 2px solid var(--color-coral);
+    outline: 2px solid var(--color-coral-strong);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -119,19 +127,17 @@
   .section-y   { padding-top: var(--section-y); padding-bottom: var(--section-y); }
   .section-y-sm { padding-top: calc(var(--section-y) * 0.6); padding-bottom: calc(var(--section-y) * 0.6); }
 
-  /* Reveal animation */
-  .reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+  /* Reveal on scroll. Content is only hidden when JS can reveal it again
+     and the visitor has not asked for reduced motion. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal {
+      transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+    }
+    .reveal:not(.in) {
+      opacity: 0;
+      transform: translateY(16px);
+    }
   }
-  .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .reveal-left  { transform: translateX(-28px); }
-  .reveal-right { transform: translateX(28px); }
-  .reveal-left.in, .reveal-right.in { transform: translateX(0); }
 
   /* Breathing pulse */
   .breathe {
@@ -157,6 +163,15 @@
   }
   .marquee-col-rev {
     animation: marqueeUp 50s linear infinite reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
