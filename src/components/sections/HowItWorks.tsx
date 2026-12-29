@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { CalendarDays, Stethoscope, HeartHandshake } from "lucide-react";
 
 const STEPS = [
@@ -9,7 +6,7 @@ const STEPS = [
     icon: <CalendarDays size={28} />,
     title: "Book your visit",
     body: "Choose in-person at Paras Health Kanpur (Mon–Sat) or one of the Lucknow clinics on Wednesday. Consultation fee ₹1,000. Most patients get an appointment within the same week.",
-    color: "#E8714A",
+    color: "#AE4524",
     bg: "#FFF4EE",
   },
   {
@@ -17,7 +14,7 @@ const STEPS = [
     icon: <Stethoscope size={28} />,
     title: "Meet Dr. Pradeep Kumar",
     body: "Expect a thorough, unhurried consultation — in Hindi or English. Dr. Kumar reviews your history, orders the right investigations, and explains everything clearly.",
-    color: "#16907A",
+    color: "#0F6F5E",
     bg: "#EDFAF6",
   },
   {
@@ -31,34 +28,13 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
-  const sectionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll(".reveal").forEach((el, i) => {
-              setTimeout(() => el.classList.add("in"), i * 100);
-            });
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
 
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <section
       id="how"
-      ref={sectionRef}
-      className="py-24 md:py-32 bg-[#FAF8F5]"
+      className="py-16 md:py-32 bg-[#FAF8F5]"
       aria-label="How it works"
     >
       <div className="max-w-[1120px] mx-auto px-6 md:px-10">
@@ -66,7 +42,7 @@ export function HowItWorks() {
         {/* Header */}
         <div className="reveal text-center mb-16">
           <span className="inline-block text-xs font-semibold uppercase tracking-widest
-                           text-[#E8714A] mb-4">
+                           text-coral-ink mb-4">
             Your Journey
           </span>
           <h2
@@ -75,7 +51,7 @@ export function HowItWorks() {
             style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
           >
             Simple steps to<br/>
-            <em style={{ fontStyle: "italic" }} className="text-[#E8714A]">better brain health.</em>
+            <em style={{ fontStyle: "italic" }} className="text-coral-ink">better brain health.</em>
           </h2>
         </div>
 
@@ -128,18 +104,18 @@ export function HowItWorks() {
 
         {/* CTA */}
         <div className="reveal text-center mt-12">
-          <button
-            onClick={scrollToContact}
-            className="inline-flex items-center gap-2 bg-[#E8714A] text-white
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-2 bg-coral-strong text-white
                        font-semibold text-base px-8 py-4 rounded-full
                        shadow-[0_4px_20px_rgba(232,113,74,0.32)]
-                       hover:bg-[#D45E38] hover:-translate-y-0.5
+                       hover:bg-coral-deep hover:-translate-y-0.5
                        hover:shadow-[0_8px_28px_rgba(232,113,74,0.42)]
                        transition-all duration-200 cursor-pointer"
           >
             <CalendarDays size={18} />
             Start with step 1 — Book now
-          </button>
+          </a>
         </div>
 
       </div>

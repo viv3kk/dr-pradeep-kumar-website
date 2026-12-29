@@ -35,7 +35,7 @@ function FramedPortrait({
       className={cn(
         "relative inline-block flex-shrink-0",
         interactive &&
-          "transition-transform duration-500 ease-out group-hover:scale-105"
+          "max-[399px]:!size-10 max-[359px]:hidden transition-transform duration-500 ease-out group-hover:scale-105"
       )}
       style={{ width: size, height: size }}
       aria-hidden="true"
@@ -114,7 +114,7 @@ export function Logo({
           <span
             className={cn(
               "font-serif font-bold leading-none truncate text-center",
-              "text-[17px] sm:text-[19px] md:text-[20px]",
+              "text-[15px] min-[400px]:text-[17px] sm:text-[19px] md:text-[20px]",
               light ? "text-white" : "text-[#1C1917]",
               isHi && "font-hi"
             )}
@@ -125,7 +125,7 @@ export function Logo({
           {showTagline && (
             <span className="mt-1.5 flex items-center gap-2">
               <span className="h-px flex-1 bg-[#E8714A]/60" />
-              <span className="text-[8px] sm:text-[9px] font-semibold uppercase tracking-[0.3em] text-[#E8714A] leading-none whitespace-nowrap">
+              <span className="text-[8px] sm:text-[9px] font-semibold uppercase tracking-[0.3em] text-coral-ink leading-none whitespace-nowrap">
                 {isHi ? "न्यूरोलॉजिस्ट" : "Neurologist"}
               </span>
               <span className="h-px flex-1 bg-[#E8714A]/60" />
@@ -152,7 +152,7 @@ export function Logo({
               >
                 Dr. Pradeep Kumar
               </span>
-              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.28em] text-[#E8714A]">
+              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.28em] text-coral-ink">
                 {isHi ? "न्यूरोलॉजिस्ट" : "Neurologist"}
               </span>
             </span>

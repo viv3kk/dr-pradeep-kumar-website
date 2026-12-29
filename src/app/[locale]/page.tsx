@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { Hero } from "@/components/sections/Hero";
 import { TrustStrip } from "@/components/sections/TrustStrip";
 import { About } from "@/components/sections/About";
@@ -41,8 +42,14 @@ export default async function Home({
 
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow-lg"
+      >
+        {locale === "hi" ? "मुख्य सामग्री पर जाएँ" : "Skip to content"}
+      </a>
       <Navbar />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         <TrustStrip />
         <About />
@@ -54,6 +61,7 @@ export default async function Home({
         <FAQ />
       </main>
       <Footer />
+      <MobileActionBar />
     </>
   );
 }

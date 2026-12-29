@@ -1,47 +1,31 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { ChevronRight } from "lucide-react";
+import {
+  Activity, Bone, Brain, ChevronRight, Compass, Dumbbell, Footprints, Hand,
+  HeartPulse, Moon, ShieldPlus, Waypoints, Zap, type LucideIcon,
+} from "lucide-react";
 import { DOCTOR } from "@/lib/doctor-data";
 
 const SERVICE_COLORS: Record<string, { bg: string; border: string; tag: string; dot: string }> = {
-  coral:  { bg: "#FFF4EE", border: "#F5C4B3", tag: "#E8714A", dot: "#E8714A" },
-  teal:   { bg: "#EDFAF6", border: "#A7E8D8", tag: "#16907A", dot: "#16907A" },
+  coral:  { bg: "#FFF4EE", border: "#F5C4B3", tag: "#AE4524", dot: "#AE4524" },
+  teal:   { bg: "#EDFAF6", border: "#A7E8D8", tag: "#0F6F5E", dot: "#0F6F5E" },
   navy:   { bg: "#EEF2FF", border: "#C7D2FE", tag: "#4F46E5", dot: "#4F46E5" },
-  gold:   { bg: "#FFFBEB", border: "#FDE68A", tag: "#D97706", dot: "#D97706" },
+  gold:   { bg: "#FFFBEB", border: "#FDE68A", tag: "#96480A", dot: "#96480A" },
   purple: { bg: "#F5F3FF", border: "#DDD6FE", tag: "#7C3AED", dot: "#7C3AED" },
-  sky:    { bg: "#F0F9FF", border: "#BAE6FD", tag: "#0284C7", dot: "#0284C7" },
+  sky:    { bg: "#F0F9FF", border: "#BAE6FD", tag: "#0369A1", dot: "#0369A1" },
 };
 
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  headache: Brain, vertigo: Compass, epilepsy: Zap, stroke: HeartPulse,
+};
+const FALLBACK_ICONS: LucideIcon[] = [Activity, Moon, Waypoints, ShieldPlus, Footprints, Bone, Hand, Dumbbell];
+
 export function Services() {
-  const sectionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll(".reveal").forEach((el, i) => {
-              setTimeout(() => el.classList.add("in"), i * 80);
-            });
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
 
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <section
       id="services"
-      ref={sectionRef}
-      className="py-24 md:py-32 bg-white"
+      className="py-16 md:py-32 bg-white"
       aria-label="Services and treatments"
     >
       <div className="max-w-[1120px] mx-auto px-6 md:px-10">
@@ -49,7 +33,7 @@ export function Services() {
         {/* Header */}
         <div className="reveal text-center mb-14">
           <span className="inline-block text-xs font-semibold uppercase tracking-widest
-                           text-[#E8714A] mb-4">
+                           text-coral-ink mb-4">
             Services & Treatments
           </span>
           <h2
@@ -58,7 +42,7 @@ export function Services() {
             style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
           >
             Conditions we treat<br/>
-            <em style={{ fontStyle: "italic" }} className="text-[#E8714A]">with care.</em>
+            <em style={{ fontStyle: "italic" }} className="text-coral-ink">with care.</em>
           </h2>
           <p className="mt-4 text-[17px] text-[#57534E] max-w-[460px] mx-auto leading-relaxed">
             Dr. Kumar offers expert management for the full spectrum of neurological conditions,
@@ -68,29 +52,18 @@ export function Services() {
 
         {/* Service cards grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {DOCTOR.services.map((service) => {
+          {DOCTOR.services.map((service, i) => {
+            const Icon = SERVICE_ICONS[service.id] ?? FALLBACK_ICONS[i % FALLBACK_ICONS.length];
             const colors = SERVICE_COLORS[service.color] ?? SERVICE_COLORS.coral;
             return (
               <article
                 key={service.id}
-                className="reveal group rounded-3xl border p-7 flex flex-col gap-5
+                className="reveal group rounded-3xl border p-5 sm:p-7 flex flex-col gap-4 sm:gap-5
                            transition-all duration-300 hover:-translate-y-1
                            hover:shadow-[0_12px_40px_rgba(28,25,23,0.10)]"
                 style={{ background: colors.bg, borderColor: colors.border }}
               >
-                {/* Icon + name */}
-                <div className="flex items-start justify-between gap-4">
-                  <span className="text-4xl leading-none" role="img" aria-label={service.name}>
-                    {service.icon}
-                  </span>
-                  <span
-                    className="text-[10px] font-bold uppercase tracking-widest
-                               px-2.5 py-1 rounded-full text-white flex-shrink-0"
-                    style={{ background: colors.tag }}
-                  >
-                    Expert Care
-                  </span>
-                </div>
+                <Icon size={30} style={{ color: colors.tag }} aria-hidden="true"/>
 
                 <div>
                   <h3
@@ -109,7 +82,7 @@ export function Services() {
                 </p>
 
                 {/* Condition tags */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="hidden sm:flex flex-wrap gap-1.5">
                   {service.conditions.map((cond) => (
                     <span
                       key={cond}
@@ -123,16 +96,15 @@ export function Services() {
                 </div>
 
                 {/* Book CTA */}
-                <button
-                  onClick={scrollToContact}
-                  className="mt-auto flex items-center gap-1.5 text-sm font-semibold
+                <a
+                  href="#contact"
+                  className="mt-auto self-start min-h-11 flex items-center gap-1.5 text-sm font-semibold
                              transition-colors group-hover:gap-2.5 cursor-pointer"
                   style={{ color: colors.tag }}
-                  aria-label={`Book appointment for ${service.name}`}
                 >
-                  Book a consultation
+                  Book a consultation<span className="sr-only"> for {service.name}</span>
                   <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5"/>
-                </button>
+                </a>
               </article>
             );
           })}
@@ -140,7 +112,7 @@ export function Services() {
 
         {/* Procedures strip */}
         <div className="reveal mt-12 bg-[#FAF8F5] rounded-3xl border border-[#E7E5E4] p-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#A8A29E] mb-5 text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-5 text-center">
             Procedures & Diagnostics
           </p>
           <div className="flex flex-wrap gap-3 justify-center">

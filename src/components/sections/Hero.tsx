@@ -1,7 +1,4 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { CalendarDays, ChevronRight, Star } from "lucide-react";
+import { CalendarDays, ChevronRight, GraduationCap, Hospital, Star } from "lucide-react";
 import { DOCTOR } from "@/lib/doctor-data";
 
 /* ── Blob SVG doctor illustration (Headspace-inspired) ─────── */
@@ -13,7 +10,7 @@ function DoctorIllustration() {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="block mx-auto float-anim"
+      className="block w-[46%] max-w-[220px] h-auto float-anim"
     >
       {/* White coat body */}
       <ellipse cx="110" cy="240" rx="72" ry="60" fill="#F5F0EA" />
@@ -70,7 +67,7 @@ function PatientIllustration() {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="block mx-auto float-anim float-anim-2"
+      className="block w-[34%] max-w-[160px] h-auto float-anim float-anim-2"
     >
       <ellipse cx="80" cy="200" rx="54" ry="52" fill="#FEF0EB"/>
       <path d="M36 185 Q32 228 40 240 L120 240 Q128 228 124 185 Q106 170 80 170 Q54 170 36 185Z"
@@ -90,9 +87,6 @@ function PatientIllustration() {
       {/* Floating heart */}
       <path d="M80 50 C80 50 72 43 72 37 C72 33 75 30 80 33 C85 30 88 33 88 37 C88 43 80 50 80 50Z"
         fill="#E8714A" opacity="0.75">
-        <animateTransform attributeName="transform" type="scale"
-          values="1;1.25;1" dur="2s" repeatCount="indefinite"
-          additive="sum" origin="80 40"/>
       </path>
     </svg>
   );
@@ -106,7 +100,7 @@ function FloatingBadge({
   className?: string;
 }) {
   return (
-    <div className={`absolute bg-white rounded-2xl px-4 py-3 shadow-[0_6px_24px_rgba(28,25,23,0.12)]
+    <div className={`sm:absolute bg-white rounded-2xl px-4 py-3 shadow-[0_6px_24px_rgba(28,25,23,0.12)]
                      border border-[#E7E5E4] flex items-center gap-2.5 float-anim ${className}`}>
       {children}
     </div>
@@ -115,27 +109,12 @@ function FloatingBadge({
 
 /* ── Main Hero Component ───────────────────────────────────── */
 export function Hero() {
-  const heroRef = useRef<HTMLDivElement>(null);
 
-  /* Reveal on mount */
-  useEffect(() => {
-    const els = heroRef.current?.querySelectorAll(".reveal");
-    const timer = setTimeout(() => {
-      els?.forEach((el, i) => {
-        setTimeout(() => el.classList.add("in"), i * 120);
-      });
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
 
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <section
-      ref={heroRef}
-      className="relative min-h-screen flex flex-col overflow-hidden
+      className="relative flex flex-col overflow-hidden
                  bg-gradient-to-b from-[#FFF4EE] via-[#FAF8F5] to-[#FAF8F5]
                  pt-[68px]"
       aria-label="Dr. Pradeep Kumar — Neurologist"
@@ -143,36 +122,31 @@ export function Hero() {
       {/* Ambient orbs */}
       <div aria-hidden="true"
         className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full
-                   bg-[#E8714A]/10 blur-[100px] pointer-events-none
-                   animate-[driftOrb_14s_ease-in-out_infinite_alternate]"/>
-      <div aria-hidden="true"
-        className="absolute top-0 -right-24 w-[500px] h-[500px] rounded-full
-                   bg-[#16907A]/08 blur-[80px] pointer-events-none
-                   animate-[driftOrb_18s_ease-in-out_infinite_alternate-reverse]"/>
+                   bg-[#E8714A]/10 blur-[100px] pointer-events-none"/>
 
       {/* ── Text content (centered) ─────────────────────────── */}
       <div className="relative z-10 flex flex-col items-center text-center
-                      max-w-[780px] mx-auto px-6 pt-16 md:pt-24">
+                      max-w-[780px] mx-auto px-6 pt-10 md:pt-24">
 
         {/* Eyebrow tag */}
-        <div className="reveal mb-7">
-          <span className="inline-flex items-center gap-2 bg-[#FEF0EB] text-[#E8714A]
+        <div className="mb-7">
+          <span className="inline-flex items-center gap-2 bg-[#FEF0EB] text-coral-ink
                            border border-[#F5C4B3] rounded-full px-5 py-2
                            text-xs font-semibold tracking-widest uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E8714A] breathe" aria-hidden="true"/>
+            <span className="w-1.5 h-1.5 rounded-full bg-coral-strong breathe" aria-hidden="true"/>
             Neurologist · Lucknow &amp; Kanpur · 15+ Years
           </span>
         </div>
 
         {/* Headline */}
         <h1
-          className="reveal font-serif text-[clamp(42px,7vw,76px)] font-bold leading-[1.07]
+          className="font-serif text-[clamp(42px,7vw,76px)] font-bold leading-[1.07]
                      text-[#1C1917] mb-6 tracking-tight"
           style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}
         >
-          Your brain health<br/>
+          Your brain health{" "}<br/>
           deserves{" "}
-          <em className="italic text-[#E8714A] not-italic" style={{ fontStyle: "italic" }}>
+          <em className="italic text-coral-ink">
             gentle
           </em>
           ,{" "}
@@ -181,54 +155,44 @@ export function Hero() {
         </h1>
 
         {/* Sub */}
-        <p className="reveal text-[17px] md:text-[19px] text-[#57534E] max-w-[480px]
+        <p className="text-[17px] md:text-[19px] text-[#57534E] max-w-[480px]
                       leading-relaxed mb-10">
           {DOCTOR.subTagline}
         </p>
 
         {/* CTAs */}
-        <div className="reveal flex flex-col sm:flex-row gap-3 mb-10">
-          <button
-            onClick={() => scrollTo("contact")}
-            className="flex items-center justify-center gap-2 bg-[#E8714A] text-white
+        <div className="flex flex-col sm:flex-row gap-3 mb-10">
+          <a
+            href="#contact"
+            className="flex items-center justify-center gap-2 bg-coral-strong text-white
                        font-semibold text-base px-8 py-4 rounded-full
                        shadow-[0_4px_20px_rgba(232,113,74,0.32)]
-                       hover:bg-[#D45E38] hover:-translate-y-0.5
+                       hover:bg-coral-deep hover:-translate-y-0.5
                        hover:shadow-[0_8px_28px_rgba(232,113,74,0.42)]
                        transition-all duration-200 cursor-pointer"
           >
             <CalendarDays size={18}/>
-            Book a free consultation
-          </button>
-          <button
-            onClick={() => scrollTo("about")}
+            Book a consultation
+          </a>
+          <a
+            href="#about"
             className="flex items-center justify-center gap-2 text-[#1C1917] font-semibold
                        text-base px-8 py-4 rounded-full
                        border-2 border-[#E7E5E4]
-                       hover:border-[#E8714A] hover:text-[#E8714A]
+                       hover:border-[#E8714A] hover:text-coral-ink
                        transition-all duration-200 cursor-pointer"
           >
             Meet Dr. Pradeep Kumar
             <ChevronRight size={16}/>
-          </button>
+          </a>
         </div>
 
         {/* Social proof pill */}
-        <div className="reveal flex items-center gap-3 bg-white rounded-full
+        <div className="flex items-center gap-3 bg-white rounded-full
                         px-4 py-2.5 shadow-[0_2px_16px_rgba(28,25,23,0.07)]
                         border border-[#E7E5E4] mb-16">
-          <div className="flex" aria-hidden="true">
-            {["😊", "🧑", "👩", "👴"].map((e, i) => (
-              <span key={i}
-                className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FFD6C4] to-[#FFA585]
-                           flex items-center justify-center text-sm border-2 border-white
-                           shadow-sm -ml-2 first:ml-0"
-                aria-hidden="true"
-              >{e}</span>
-            ))}
-          </div>
           <div className="flex items-center gap-1.5">
-            <div className="flex" aria-label="4.8 star rating">
+            <div className="flex flex-shrink-0" role="img" aria-label={`${DOCTOR.rating} star rating`}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={12} className="fill-[#F59E0B] text-[#F59E0B]"/>
               ))}
@@ -242,44 +206,47 @@ export function Hero() {
       </div>
 
       {/* ── Illustration scene ──────────────────────────────── */}
-      <div className="reveal relative z-10 max-w-[860px] mx-auto w-full px-6 pb-0">
+      <div className="relative z-10 max-w-[860px] mx-auto w-full px-6 pb-0">
         <div className="relative bg-gradient-to-b from-[#FFF0E8] to-[#FFF8F4]
-                        rounded-t-[40px] pt-12 pb-0 min-h-[320px] md:min-h-[380px]
-                        flex items-end justify-center gap-8 md:gap-16 overflow-hidden
+                        rounded-t-[40px] pt-6 sm:pt-24 sm:min-h-[380px]
+                        flex flex-wrap items-end justify-center gap-x-6 md:gap-x-16 overflow-hidden
                         shadow-[0_-4px_40px_rgba(232,113,74,0.08)]">
 
+          {/* Phones: badges get their own row. sm+: they float over the scene. */}
+          <div className="basis-full flex flex-col items-center gap-3 mb-4 sm:contents">
           {/* Badge 1 — current principal practice */}
-          <FloatingBadge className="top-6 left-6 md:left-12 float-anim">
-            <span className="text-2xl" aria-hidden="true">🏥</span>
+          <FloatingBadge className="sm:top-6 sm:left-6 md:left-12">
+            <Hospital size={22} className="text-coral-ink" aria-hidden="true"/>
             <div>
               <p className="text-xs font-bold text-[#1C1917] leading-tight">Paras Health</p>
-              <p className="text-[10px] text-[#A8A29E]">Director — Neurology, Kanpur</p>
+              <p className="text-xs text-muted">Director — Neurology, Kanpur</p>
             </div>
           </FloatingBadge>
 
           {/* Badge 2 — academic credentials */}
-          <FloatingBadge className="top-6 right-6 md:right-12 float-anim float-anim-2">
-            <span className="text-2xl" aria-hidden="true">🎓</span>
+          <FloatingBadge className="sm:top-6 sm:right-6 md:right-12 float-anim-2">
+            <GraduationCap size={22} className="text-coral-ink" aria-hidden="true"/>
             <div>
               <p className="text-xs font-bold text-[#1C1917] leading-tight">KGMU &amp; RMLIMS</p>
-              <p className="text-[10px] text-[#A8A29E]">MD &amp; DM Neurology</p>
+              <p className="text-xs text-muted">MD &amp; DM Neurology</p>
             </div>
           </FloatingBadge>
+          </div>
 
           {/* Doctor + Patient illustrations */}
           <DoctorIllustration/>
           <PatientIllustration/>
 
           {/* Stats strip inside scene */}
-          <div className="absolute bottom-0 inset-x-0 bg-white/80 backdrop-blur-sm
-                          border-t border-[#E7E5E4] grid grid-cols-4 divide-x divide-[#E7E5E4]">
+          <div className="w-full basis-full bg-white border-t border-[#E7E5E4]
+                          grid grid-cols-2 sm:grid-cols-4 sm:divide-x divide-[#E7E5E4]">
             {DOCTOR.stats.map((stat) => (
-              <div key={stat.label} className="px-4 py-3 text-center">
-                <p className="font-serif font-bold text-xl text-[#1C1917] leading-none"
+              <div key={stat.label} className="px-2 sm:px-4 py-3 text-center">
+                <p className="font-serif font-bold text-lg min-[360px]:text-xl text-[#1C1917] leading-none"
                    style={{ fontFamily: "var(--font-fraunces, 'Fraunces', serif)" }}>
                   {stat.value}
                 </p>
-                <p className="text-[10px] text-[#A8A29E] mt-0.5 leading-tight">{stat.label}</p>
+                <p className="text-xs text-muted mt-0.5 leading-tight">{stat.label}</p>
               </div>
             ))}
           </div>
